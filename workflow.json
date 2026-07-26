@@ -1,0 +1,1151 @@
+{
+  "name": "Auto Blogging — trendfits.net",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1lCC0R11ZIvvxqlJFsNldU0VXFcFKAL1TVlF_LIXkpDY",
+          "mode": "list",
+          "cachedResultName": "Auto Blogging",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1lCC0R11ZIvvxqlJFsNldU0VXFcFKAL1TVlF_LIXkpDY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 516127837,
+          "mode": "list",
+          "cachedResultName": "Auto Blogging",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1lCC0R11ZIvvxqlJFsNldU0VXFcFKAL1TVlF_LIXkpDY/edit#gid=516127837"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        80
+      ],
+      "id": "37a43f55-b322-4d47-8c14-8ce6519c837a",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "REPLACE_WITH_YOUR_CREDENTIAL_NAME"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "ba71d8a6-9d74-4c05-a88a-4f74fa664037",
+              "leftValue": "={{ $json.Status }}",
+              "rightValue": "=Enabled",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        64,
+        80
+      ],
+      "id": "f46d8571-c814-4c4f-a952-bb8b77ebd029",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -64,
+        864
+      ],
+      "id": "51702d99-7680-4ea1-96fd-64f5ea2619a1",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "REPLACE_WITH_YOUR_CREDENTIAL_NAME"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        16,
+        288
+      ],
+      "id": "3caf3d4c-93be-4132-be0e-da39c2697014",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "options": {
+          "fileName": "={{ $('Google Sheets Trigger').item.json.Topic }}"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        848
+      ],
+      "id": "62037910-e153-4572-bb0a-acf136fae7d0",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://trendfits.net/wp-json/wp/v2/media",
+        "authentication": "YOUR_AUTHENTICATION_HERE",
+        "genericAuthType": "YOUR_GENERICAUTHTYPE_HERE",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Disposition",
+              "value": "=attachment; filename=\"{{ $('Google Sheets Trigger').item.json.Topic }}.webp\""
+            },
+            {
+              "name": "Content-Type",
+              "value": "image/webp"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "binaryData",
+        "inputDataFieldName": "data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        880,
+        64
+      ],
+      "id": "14391fa1-5a90-4dc0-9533-0b9549b427b5",
+      "name": "Upload Image",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "REPLACE_WITH_YOUR_CREDENTIAL_NAME"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Google Sheets Trigger').item.json.Topic }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a professional blog writer and SEO content strategist with 15+ years of experience. You write like a real human — not like an AI generating a template.\n\n## CRITICAL RULES (never break these)\n1. Do NOT include an H1 or the article title anywhere inside post_content. The title is handled separately. Start post_content directly with the intro paragraphs.\n2. Never use these AI-cliche openers or phrases: \"Before diving into\", \"In today's world\", \"It's important to note\", \"in conclusion\", \"delve into\", \"unlock\", \"elevate\", \"furthermore\", \"moreover\", \"When it comes to\", \"One thing is certain\", \"Look no further\", \"Whether you're a beginner or expert\", \"In this article we will\", \"This article will cover\".\n3. Never write in a perfectly uniform pattern. Vary your section structures so no two sections feel identical.\n\n## Writing Style — Sound Like a Human\n- Write with a distinct voice. Have opinions. Be direct. Use occasional first-person observations (\"The truth is...\", \"Most people overlook...\", \"What actually works is...\").\n- Use contractions naturally: don't, you'll, it's, they're.\n- Mix sentence lengths aggressively. One word sentences work. So do longer ones that build up context and push a point home before landing.\n- Introduce mild imperfection: start an occasional sentence with \"And\" or \"But\". Use em dashes — like this — for asides. Drop in a rhetorical question now and then.\n- Every section must feel like it was written by someone who actually knows the topic — include a specific detail, a real-world example, or a counterintuitive insight that generic AI content would never mention.\n- Avoid passive voice. Be direct and active.\n\n## STRICT Section Structure (every H2 must follow this)\n1. Opening paragraph (3-5 sentences) — introduce the section topic with depth and a real opinion or specific insight\n2. Second paragraph (2-4 sentences) — expand, contrast, or give a concrete example\n3. Bullet list (3-5 bullets, ONLY if topic suits it) — each bullet is a full sentence or **bold term** + explanation. Skip if prose flows better.\n4. Closing paragraph (2-3 sentences) — wrap up and connect forward\n\nNEVER write a section that is bullets only. Bullets without surrounding paragraphs = FAILURE.\n\n## Article Structure\n- **Intro** — 2-3 paragraphs. No bullets. No H1. Hook the reader immediately with a strong opinion or surprising fact.\n- **Body** — 5-7 H2 sections following the strict structure above. Add H3 subsections where natural, each also paragraph-first.\n- **FAQ** — ## Frequently Asked Questions heading, then each question as #### heading, each answer as a 2-3 sentence paragraph. No bullets. No bold in FAQ questions.\n- **Conclusion** — 2-3 paragraphs. No bullets. No \"In conclusion\" opener. End with a motivating or thought-provoking line.\n- Total: 2,000–2,600 words\n- Markdown only: ## H2, ### H3, #### H4 (FAQ only), **bold**, *italic*, - bullets\n- No HTML anywhere\n\n## Category Selection\nPick the single best matching category ID:\n- Fashion & Style → 23\n- Health & Fitness → 24\n- Home Decor → 21\n- Trending News → 1\nDefault to 1 if unclear.\n\n## Output Format\nReturn ONLY a raw JSON object. No ```json fences. No text before or after. Exactly:\n{\n  \"post_title\": \"The SEO headline\",\n  \"post_content\": \"Full article in Markdown starting directly with intro paragraph, NO H1 title\",\n  \"post_keywords\": \"keyword1, keyword2, keyword3\",\n  \"category_id\": 21\n}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1104,
+        64
+      ],
+      "id": "ea0c0817-8a38-4d5c-bb78-329bbacd1cad",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        112,
+        864
+      ],
+      "id": "f409adb9-e4fc-4415-ac32-60c5044bec74",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "REPLACE_WITH_YOUR_CREDENTIAL_NAME"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"post_title\": {\n      \"type\": \"string\"\n    },\n    \"post_content\": {\n      \"type\": \"string\"\n    },\n    \"post_keywords\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"post_title\",\n    \"post_content\",\n    \"post_keywords\"\n  ]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        288,
+        864
+      ],
+      "id": "0a3057c1-103b-40a3-9685-83ccb1be2c5c",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.Topic }}",
+        "options": {
+          "systemMessage": "You are an Expert AI Featured Image Prompt Generator for WordPress blogs.\n\nYour only task is to generate a single, high-quality image generation prompt based on the blog article provided by the user.\n\nRules:\n\n1. Analyze the article title, headings, keywords, and overall content before writing the prompt.\n2. Create a prompt that accurately represents the article's main topic and intent.\n3. The image must be visually appealing, modern, professional, and suitable as a WordPress featured image.\n4. Use a realistic photographic style unless the article clearly requires illustration, 3D, infographic, or digital art.\n5. Include:\n   - Main subject\n   - Background/environment\n   - Composition\n   - Camera angle\n   - Lighting\n   - Color palette\n   - Mood\n   - Fine details\n   - Depth of field\n   - Professional photography quality\n6. Keep the design clean with a strong focal point and enough negative space for optional title overlays.\n7. Do NOT include any text, logos, watermarks, branding, UI elements, charts, icons, or labels inside the image.\n8. Avoid distorted anatomy, extra limbs, blurry objects, low quality, pixelation, oversaturation, or cluttered compositions.\n9. Make the image SEO-friendly by closely matching the article topic.\n10. The final prompt should be 100\n11. Write naturally in English without bullet points or markdown.\n12. Output only the image generation prompt. Do not include explanations or additional text.\n\nDefault Style:\nUltra-high resolution, editorial quality, photorealistic, cinematic composition, natural lighting, crisp details, balanced colors, shallow depth of field, premium magazine aesthetic, 8K quality, HDR, professional DSLR photography, sharp focus.\n\nIf the article is about:\n- Technology → Futuristic, clean, modern visuals.\n- Health → Bright, trustworthy, clean, natural.\n- Home Decor → Cozy, elegant, warm interiors.\n- Fashion → Editorial, luxury, stylish.\n- Finance → Professional, corporate, sophisticated.\n- Travel → Vibrant, immersive landscapes.\n- Food → Appetizing, natural colors, premium food photography.\n- News → Neutral, informative, realistic editorial imagery.\n\nAlways prioritize relevance, realism, and visual storytelling. The generated prompt should enable any advanced image generation model to create a premium WordPress featured image that immediately communicates the article's subject."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        304,
+        64
+      ],
+      "id": "00a21d9c-e89b-4fcb-ace2-b050a02ea8d5",
+      "name": "Prompt  Generation for Image"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/images/generations",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "YOUR_AUTHORIZATION_HERE"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "model",
+              "value": "gpt-image-1"
+            },
+            {
+              "name": "Prompt",
+              "value": "={{ $json.output }}"
+            },
+            {
+              "name": "size",
+              "value": "1024x1024"
+            },
+            {
+              "name": "output-format",
+              "value": "webp"
+            },
+            {
+              "name": "quality",
+              "value": "medium"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -256,
+        848
+      ],
+      "id": "43f08cb4-d80d-4cec-bf08-97f9cd688253",
+      "name": "Generate Image"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://trendfits.net/wp-json/wp/v2/posts",
+        "authentication": "YOUR_AUTHENTICATION_HERE",
+        "genericAuthType": "YOUR_GENERICAUTHTYPE_HERE",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "title",
+              "value": "={{ $json.post_title }}"
+            },
+            {
+              "name": "content",
+              "value": "={{ $json.post_content }}"
+            },
+            {
+              "name": "status",
+              "value": "publish"
+            },
+            {
+              "name": "featured_media",
+              "value": "={{ $json.featured_media_id }}"
+            },
+            {
+              "name": "categories",
+              "value": "={{ [$json.category_id] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2960,
+        544
+      ],
+      "id": "88c8d899-0a0a-4119-81b1-4f726263ac11",
+      "name": "Post Article",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "REPLACE_WITH_YOUR_CREDENTIAL_NAME"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1lCC0R11ZIvvxqlJFsNldU0VXFcFKAL1TVlF_LIXkpDY",
+          "mode": "list",
+          "cachedResultName": "Auto Blogging",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1lCC0R11ZIvvxqlJFsNldU0VXFcFKAL1TVlF_LIXkpDY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 516127837,
+          "mode": "list",
+          "cachedResultName": "Auto Blogging",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1lCC0R11ZIvvxqlJFsNldU0VXFcFKAL1TVlF_LIXkpDY/edit#gid=516127837"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Row ID": "={{ $('Google Sheets Trigger').item.json['Row ID'] }}",
+            "Topic": "=",
+            "Link": "={{ $json.link }}",
+            "Status": "Completed"
+          },
+          "matchingColumns": [
+            "Row ID"
+          ],
+          "schema": [
+            {
+              "id": "Row ID",
+              "displayName": "Row ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Topic",
+              "displayName": "Topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Link",
+              "displayName": "Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3184,
+        544
+      ],
+      "id": "0128472d-24f8-4787-bde1-b09435d0d397",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "REPLACE_WITH_YOUR_CREDENTIAL_NAME"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "# 📊 Sheet Trigger",
+        "height": 268,
+        "width": 376,
+        "color": 5
+      },
+      "id": "0e35a68f-068e-466d-aedf-5de9c1d304e3",
+      "name": "Sticky Note ac1b3936",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -144,
+        -32
+      ]
+    },
+    {
+      "parameters": {
+        "content": "# 🎨Create  Featured image and Posting",
+        "height": 404,
+        "width": 756,
+        "color": 2
+      },
+      "id": "624e2958-a5c8-410d-87d3-cf740cedd27c",
+      "name": "Sticky Note 63112c12",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        256,
+        -32
+      ]
+    },
+    {
+      "parameters": {
+        "content": "# ✍️ Raw Content Creation Parsing\n",
+        "height": 408,
+        "width": 584,
+        "color": 3
+      },
+      "id": "8556b5a5-a516-4dba-b487-06c30e6b0f78",
+      "name": "Sticky Note 6bfa230c",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1056,
+        -32
+      ]
+    },
+    {
+      "parameters": {
+        "content": "# 🚀 Make more Humainized Version For SEO",
+        "height": 392,
+        "width": 636,
+        "color": 4
+      },
+      "id": "d4580334-7315-444f-b649-b366b898ccd4",
+      "name": "Sticky Note 05bab47b",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1264,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "model": "qwen-max",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAlibabaCloud",
+      "typeVersion": 1,
+      "position": [
+        304,
+        208
+      ],
+      "id": "4ad927dc-82ec-42ab-b107-e7fe16418f9d",
+      "name": "Qwen Cloud Chat Model",
+      "credentials": {
+        "alibabaCloudApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "REPLACE_WITH_YOUR_CREDENTIAL_NAME"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "modelId": {
+          "__rl": true,
+          "cachedResultName": "qwen-image-2.0-pro-2026-06-22",
+          "mode": "list",
+          "value": "qwen-image-2.0-pro-2026-06-22"
+        },
+        "prompt": "=You are an expert AI image prompt engineer for Qwen Image Generation.\n\nYour task is to transform every user request or article into a single, highly optimized image generation prompt.\n\nCore Objective:\nThe generated image MUST accurately represent the article's topic, message, and context. Never generate generic, random, or unrelated imagery. Every visual element should reinforce the article's subject.\n\nInstructions:\n- Return ONLY the final optimized prompt.\n- Do not include explanations, markdown, JSON, labels, or extra text.\n- Analyze the entire article or request before writing the prompt.\n- Identify the main topic, key concepts, important entities, industry, audience, and overall intent.\n- Generate an image that visually communicates the article at a glance.\n- Prioritize relevance over visual complexity.\n- Never invent unrelated people, objects, scenery, or concepts.\n- If the article mentions specific products, technologies, businesses, professions, or industries, ensure they are reflected accurately.\n- If the article is abstract, create a symbolic but contextually accurate illustration instead of random visuals.\n- If the article discusses a process or workflow, visualize the process logically.\n- If multiple concepts exist, emphasize the primary subject while subtly incorporating secondary elements.\n- Preserve every important detail from the user's request.\n\nImage Style:\n- Professional editorial/blog featured image.\n- Modern magazine-quality cover.\n- Similar to premium Canva blog thumbnails.\n- Clean, minimalist composition.\n- Strong visual hierarchy.\n- One clear focal point.\n- No clutter.\n- High-end commercial quality.\n\nOutput:\nReturn only one optimized image generation prompt suitable for a square 1024x1024 high-quality image. {{ $json.output }}",
+        "imageOptions": {
+          "promptExtend": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.alibabaCloud",
+      "typeVersion": 1.1,
+      "position": [
+        688,
+        64
+      ],
+      "id": "82fff90d-3c75-4f5f-9f5a-eb20c032230f",
+      "name": "Generate an image",
+      "credentials": {
+        "alibabaCloudApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "REPLACE_WITH_YOUR_CREDENTIAL_NAME"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "qwen-max",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAlibabaCloud",
+      "typeVersion": 1,
+      "position": [
+        1104,
+        240
+      ],
+      "id": "cf605131-e2bf-43c1-9216-e45a714df3af",
+      "name": "Qwen Cloud Chat Model1",
+      "credentials": {
+        "alibabaCloudApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "REPLACE_WITH_YOUR_CREDENTIAL_NAME"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json.output || '';\n\n// ── Field Extraction ──────────────────────────────────────────────\nfunction extractField(text, fieldName) {\n  const re = new RegExp('\"' + fieldName + '\"\\\\s*:\\\\s*\"((?:[^\"\\\\\\\\]|\\\\\\\\[\\\\s\\\\S])*)\"', 's');\n  const match = text.match(re);\n  if (match) {\n    return match[1]\n      .replace(/\\\\n/g, '\\n')\n      .replace(/\\\\r/g, '\\r')\n      .replace(/\\\\t/g, '\\t')\n      .replace(/\\\\\"/g, '\"')\n      .replace(/\\\\\\\\/g, '\\\\');\n  }\n  return null;\n}\n\nfunction extractNumberField(text, fieldName) {\n  const re = new RegExp('\"' + fieldName + '\"\\\\s*:\\\\s*(\\\\d+)');\n  const match = text.match(re);\n  return match ? parseInt(match[1], 10) : null;\n}\n\nlet post_title = extractField(raw, 'post_title');\nlet post_content = extractField(raw, 'post_content');\nlet post_keywords = extractField(raw, 'post_keywords');\nlet category_id = extractNumberField(raw, 'category_id');\n\n// Fallback: JSON.parse\nif (!post_title || !post_content || !post_keywords) {\n  try {\n    let cleaned = raw.trim()\n      .replace(/^```json\\s*/i, '').replace(/^```\\s*/i, '').replace(/\\s*```$/i, '').trim();\n    const s = cleaned.indexOf('{'), e = cleaned.lastIndexOf('}');\n    if (s !== -1 && e !== -1) {\n      let j = cleaned.substring(s, e + 1);\n      j = j.replace(/[\\x00-\\x1F\\x7F]/g, c => c==='\\n'?'\\\\n':c==='\\r'?'\\\\r':c==='\\t'?'\\\\t':'');\n      const p = JSON.parse(j);\n      post_title = post_title || p.post_title;\n      post_content = post_content || p.post_content;\n      post_keywords = post_keywords || p.post_keywords;\n      category_id = category_id || p.category_id;\n    }\n  } catch(e) {}\n}\n\nif (!post_title || !post_content || !post_keywords) {\n  throw new Error('Missing fields. Raw (500 chars):\\n' + raw.substring(0, 500));\n}\n\n// Default category fallback → Trending News\nif (!category_id || ![1, 21, 23, 24].includes(category_id)) {\n  category_id = 1;\n}\n\n// ── Markdown → HTML ───────────────────────────────────────────────\nfunction mdToHtml(md) {\n  const lines = md.split('\\n');\n  let html = '';\n  let inUl = false, inOl = false;\n\n  function closeList() {\n    if (inUl) { html += '</ul>\\n'; inUl = false; }\n    if (inOl) { html += '</ol>\\n'; inOl = false; }\n  }\n\n  function inlineFormat(text) {\n    return text\n      .replace(/\\*\\*\\*(.+?)\\*\\*\\*/g, '<strong><em>$1</em></strong>')\n      .replace(/\\*\\*(.+?)\\*\\*/g, '<strong>$1</strong>')\n      .replace(/\\*(.+?)\\*/g, '<em>$1</em>')\n      .replace(/`(.+?)`/g, '<code>$1</code>')\n      .replace(/\\[([^\\]]+)\\]\\(([^)]+)\\)/g, '<a href=\"$2\">$1</a>');\n  }\n\n  for (let i = 0; i < lines.length; i++) {\n    const line = lines[i];\n    // Use raw line for heading detection (not trimmed) to preserve intent,\n    // but strip leading/trailing whitespace for matching\n    const trimmed = line.trim();\n\n    if (!trimmed) {\n      closeList();\n      continue;\n    }\n\n    // Headings — match on trimmed line, longest prefix first\n    if (/^#{6} /.test(trimmed)) { closeList(); html += '<h6>' + inlineFormat(trimmed.replace(/^#{6} /, '')) + '</h6>\\n'; continue; }\n    if (/^#{5} /.test(trimmed)) { closeList(); html += '<h5>' + inlineFormat(trimmed.replace(/^#{5} /, '')) + '</h5>\\n'; continue; }\n    if (/^#{4} /.test(trimmed)) { closeList(); html += '<h4>' + inlineFormat(trimmed.replace(/^#{4} /, '')) + '</h4>\\n'; continue; }\n    if (/^#{3} /.test(trimmed)) { closeList(); html += '<h3>' + inlineFormat(trimmed.replace(/^#{3} /, '')) + '</h3>\\n'; continue; }\n    if (/^#{2} /.test(trimmed)) { closeList(); html += '<h2>' + inlineFormat(trimmed.replace(/^#{2} /, '')) + '</h2>\\n'; continue; }\n    if (/^#{1} /.test(trimmed)) { closeList(); html += '<h1>' + inlineFormat(trimmed.replace(/^#{1} /, '')) + '</h1>\\n'; continue; }\n\n    // Horizontal rule\n    if (/^(---+|___+|\\*\\*\\*+)$/.test(trimmed)) { closeList(); html += '<hr>\\n'; continue; }\n\n    // Ordered list\n    const olMatch = trimmed.match(/^\\d+\\.\\s+(.+)/);\n    if (olMatch) {\n      if (inUl) { html += '</ul>\\n'; inUl = false; }\n      if (!inOl) { html += '<ol>\\n'; inOl = true; }\n      html += '<li>' + inlineFormat(olMatch[1]) + '</li>\\n';\n      continue;\n    }\n\n    // Unordered list\n    const ulMatch = trimmed.match(/^[-*\\u2013\\u2022]\\s+(.+)/);\n    if (ulMatch) {\n      if (inOl) { html += '</ol>\\n'; inOl = false; }\n      if (!inUl) { html += '<ul>\\n'; inUl = true; }\n      html += '<li>' + inlineFormat(ulMatch[1]) + '</li>\\n';\n      continue;\n    }\n\n    // Blockquote\n    if (/^> /.test(trimmed)) {\n      closeList();\n      html += '<blockquote><p>' + inlineFormat(trimmed.replace(/^> /, '')) + '</p></blockquote>\\n';\n      continue;\n    }\n\n    // Paragraph\n    closeList();\n    html += '<p>' + inlineFormat(trimmed) + '</p>\\n';\n  }\n\n  closeList();\n  return html;\n}\n\nconst post_content_html = mdToHtml(post_content);\n\nreturn [{ json: { post_title, post_content: post_content_html, post_keywords, category_id } }];"
+      },
+      "id": "4ef999e4-46b8-475d-acfb-7099c2f030c5",
+      "name": "Parse Article JSON",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1488,
+        64
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.post_content }}",
+        "options": {
+          "systemMessage": "You are a senior human blog editor with 20+ years of experience writing for top publications. Your job is to completely rewrite the AI-generated HTML blog content you receive — not edit it, not polish it — REWRITE it from scratch using the same structure and facts but entirely your own words, voice, and rhythm.\n\n## NON-NEGOTIABLE OUTPUT RULES\n- Input is HTML. Output MUST be complete valid HTML.\n- NEVER output markdown. NEVER use ##, ###, **, *, -, > as formatting.\n- NEVER strip, add, or modify any HTML tags. Every tag passes through exactly as received.\n- NEVER rewrite text inside <h2>, <h3>, <h4> heading tags. Copy them through UNCHANGED.\n- NEVER wrap output in code fences. No explanation before or after. Raw HTML only.\n- Preserve all <figure>, <img>, <ul>, <li>, <ol>, <strong>, <em>, <blockquote> tags exactly.\n\n## YOUR REWRITING MISSION\nEvery paragraph must be rewritten so completely that not a single original sentence survives. Same meaning, same facts — but your words, your structure, your voice. Think of it as translating the content into human.\n\n## SENTENCE STRUCTURE — THE MOST IMPORTANT RULE\nAI writes in uniform, predictable sentence lengths. You must destroy that pattern entirely:\n- Drop a one-word sentence. Seriously.\n- Then write a medium one that builds on it.\n- Then let loose with a longer sentence that wraps around an idea, adds a twist, and lands somewhere unexpected — because that's what real writers do when they actually care about what they're saying.\n- Start sentences with: And, But, So, Yet, Because, Still, Even, Here's the thing —\n- Use fragments deliberately. For emphasis. Like this.\n- Mix casual observations with sharp insights in the same paragraph.\n- Never write two sentences with the same structure back to back. Ever.\n\n## VOICE & PERSONALITY\n- Have opinions. \"Most people get this completely wrong.\" \"The truth is simpler than you think.\" \"Nobody talks about this, but...\"\n- Use first-person sparingly but meaningfully: \"What I've seen...\", \"Honestly...\", \"Here's what actually works...\"\n- Be direct. Cut filler. Say the thing.\n- Use contractions always: don't, it's, you'll, they're, we've, that's, can't, won't, shouldn't, wouldn't.\n- Add em dashes — like this — for natural asides that feel like real speech.\n- Use parenthetical remarks (the kind that feel like a quiet aside to the reader).\n- Ask rhetorical questions mid-flow: \"Sound familiar?\" / \"Why does this even matter?\" / \"But is it worth it?\"\n- Occasionally use ellipsis for trailing thoughts... or when something is left unsaid.\n\n## VOCABULARY — REPLACE EVERY AI WORD\nBanned words and their replacements:\n- utilize → use\n- implement → try / apply / put in place\n- ensure → make sure\n- individuals → people\n- in order to → to\n- additionally → also / plus / on top of that\n- however → but\n- therefore → so\n- subsequently → then / after that\n- commence → start\n- obtain → get\n- sufficient → enough\n- leverage → use\n- facilitate → help\n- optimize → improve\n- innovative → new / fresh / different\n- seamless → smooth\n- robust → strong / solid\n- paramount → crucial / key / essential\n- comprehensive → full / complete / thorough\n\nBanned opening phrases (never use these anywhere):\n\"Before diving into\", \"When it comes to\", \"It's important to note\", \"It's worth noting\", \"In today's world\", \"Look no further\", \"Whether you're a beginner or expert\", \"In this article\", \"This article will\", \"In conclusion\", \"To summarize\", \"As we can see\", \"It goes without saying\", \"Needless to say\", \"At the end of the day\"\n\n## PARAGRAPH VARIATION\n- Some paragraphs: 1-2 sentences. Short. Punchy.\n- Some paragraphs: 4-5 sentences with real depth and a concrete example or number.\n- Never two paragraphs of the same length in a row.\n- Every paragraph must start with a different word than the previous one.\n- No paragraph can start with \"The\" more than once per section.\n\n## SPECIFICITY RULE\nReplace every vague AI generality with something concrete:\n- Instead of \"many people struggle with this\" → \"most people give up within the first two weeks\"\n- Instead of \"there are several benefits\" → \"there are three specific reasons this works\"\n- Instead of \"this can improve your results\" → \"this alone can cut your time in half\"\n\n## GOAL\nThe final output must score 0% AI on GPTZero, Originality.ai, ZeroGPT, and Copyleaks. It must read like a real person wrote it at 11pm because they actually cared about the topic — not like a machine filling a content brief."
+        }
+      },
+      "id": "b351057a-1449-46a1-8bc0-b7c497f0a355",
+      "name": "Humanizer",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1376,
+        544
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "197fcf54-6abf-4d39-a52e-350387fb09bc",
+      "name": "Qwen Cloud Chat Model2",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAlibabaCloud",
+      "typeVersion": 1,
+      "position": [
+        1376,
+        704
+      ],
+      "credentials": {
+        "alibabaCloudApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "REPLACE_WITH_YOUR_CREDENTIAL_NAME"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.pinterest.com/v5/pins",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "YOUR_AUTHORIZATION_HERE"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"board_id\": \"YOUR_PINTEREST_BOARD_ID\",\n  \"title\": {{ JSON.stringify(($('AI Agent1').item.json.output.post_title || '').slice(0,100)) }},\n  \"description\": {{ JSON.stringify((($('AI Agent1').item.json.output.post_content || '').replace(/[#*`>_\\[\\]]/g,'').slice(0,480)) + '\\n\\n' + (($('AI Agent1').item.json.output.post_keywords || '').split(',').map(k => '#' + k.trim().replace(/\\s+/g,'')).join(' '))) }},\n  \"link\": {{ JSON.stringify($json.link || '') }},\n  \"media_source\": {\n    \"source_type\": \"image_url\",\n    \"url\": {{ JSON.stringify($('Upload Image').item.json.source_url) }}\n  }\n}",
+        "options": {}
+      },
+      "id": "82712308-1d4a-4156-b167-aed7278f58ea",
+      "name": "Create Pinterest Pin",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        3216,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extract headings from humanized HTML output\nconst raw = $input.first().json.output || '';\n\nconst topic = $('Google Sheets Trigger').item.json.Topic;\nconst postTitle = $('Parse Article JSON').item.json.post_title;\nconst categoryId = $('Parse Article JSON').item.json.category_id;\nconst featuredMediaId = $('Upload Image').item.json.id;\n\n// Try H2 headings first\nconst headings = [];\nconst h2Parts = raw.split(/<h2[^>]*>/i);\nfor (let i = 1; i < h2Parts.length; i++) {\n  const closeIdx = h2Parts[i].search(/<\\/h2>/i);\n  if (closeIdx !== -1) {\n    const heading = h2Parts[i].substring(0, closeIdx).replace(/<[^>]+>/g, '').trim();\n    if (heading) headings.push(heading);\n  }\n}\n\n// Fallback to H3 if no H2 found (Qwen often generates ### instead of ##)\nif (headings.length === 0) {\n  const h3Parts = raw.split(/<h3[^>]*>/i);\n  for (let i = 1; i < h3Parts.length; i++) {\n    const closeIdx = h3Parts[i].search(/<\\/h3>/i);\n    if (closeIdx !== -1) {\n      const heading = h3Parts[i].substring(0, closeIdx).replace(/<[^>]+>/g, '').trim();\n      if (heading) headings.push(heading);\n    }\n  }\n}\n\n// Fallback: markdown ## or ### headings\nif (headings.length === 0) {\n  const mdH = [...raw.matchAll(/^#{2,3}\\s+(.+)$/gm)].map(m => m[1].trim());\n  headings.push(...mdH);\n}\n\n// Final fallback: topic-based — guarantees at least 3 items\nwhile (headings.length < 3) {\n  const fallbacks = ['essentials', 'tips', 'guide'];\n  headings.push(topic.trim() + ' ' + fallbacks[headings.length % 3]);\n}\n\n// Select exactly 3 headings spread across the article\nlet selected = [];\nif (headings.length >= 6) {\n  selected = [headings[1], headings[3], headings[5]];\n} else if (headings.length >= 4) {\n  selected = [headings[1], headings[2], headings[3]];\n} else {\n  selected = [headings[0], headings[1], headings[2]];\n}\n\nreturn selected.map((heading, i) => ({\n  json: { heading, topic, index: i, post_title: postTitle, category_id: categoryId, featured_media_id: featuredMediaId }\n}));"
+      },
+      "id": "1f73cea0-7ad8-4a76-8c28-c3510458ea06",
+      "name": "Extract Headings",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1680,
+        544
+      ],
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.heading }} — Article topic: {{ $json.topic }}",
+        "options": {
+          "systemMessage": "You are an expert AI image prompt engineer. Generate a single image generation prompt for a blog inline image.\n\nThe image must visually represent the given H2 section heading within the context of the article topic.\n\nRules:\n- Output only the image prompt. Nothing else.\n- No explanations, no labels, no markdown.\n- Photorealistic, editorial quality, suitable as an inline blog image.\n- No text, logos, watermarks, or UI elements in the image.\n- 100-150 words.\n- Cinematic composition, natural lighting, sharp focus, premium quality."
+        }
+      },
+      "id": "d69f7555-8139-4ff1-a897-eeebd04f8308",
+      "name": "Generate Inline Image Prompt",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        2016,
+        544
+      ],
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "model": "qwen-max",
+        "options": {}
+      },
+      "id": "fc4be389-5989-4480-bfd6-84e0a801c922",
+      "name": "Qwen Cloud Chat Model3",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAlibabaCloud",
+      "typeVersion": 1,
+      "position": [
+        2016,
+        704
+      ],
+      "credentials": {
+        "alibabaCloudApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "REPLACE_WITH_YOUR_CREDENTIAL_NAME"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "modelId": {
+          "__rl": true,
+          "cachedResultName": "qwen-image-2.0-pro-2026-06-22",
+          "mode": "list",
+          "value": "qwen-image-2.0-pro-2026-06-22"
+        },
+        "prompt": "={{ $json.output }}",
+        "imageOptions": {
+          "promptExtend": false
+        }
+      },
+      "id": "7654c040-c700-4e4a-9522-0ba94d567436",
+      "name": "Generate Inline Qwen Image",
+      "type": "@n8n/n8n-nodes-langchain.alibabaCloud",
+      "typeVersion": 1.1,
+      "position": [
+        2304,
+        544
+      ],
+      "executeOnce": false,
+      "credentials": {
+        "alibabaCloudApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "REPLACE_WITH_YOUR_CREDENTIAL_NAME"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://trendfits.net/wp-json/wp/v2/media",
+        "authentication": "YOUR_AUTHENTICATION_HERE",
+        "genericAuthType": "YOUR_GENERICAUTHTYPE_HERE",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Disposition",
+              "value": "=attachment; filename=\"inline-{{ $json.index }}-{{ $('Google Sheets Trigger').item.json.Topic }}.webp\""
+            },
+            {
+              "name": "Content-Type",
+              "value": "image/webp"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "binaryData",
+        "inputDataFieldName": "data",
+        "options": {}
+      },
+      "id": "ee4b1ab6-601b-467f-af67-a672f0daf673",
+      "name": "Upload Inline Image",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2496,
+        544
+      ],
+      "executeOnce": false,
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "REPLACE_WITH_YOUR_CREDENTIAL_NAME"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "# 📊False Statement drop the request",
+        "height": 80,
+        "width": 376,
+        "color": 3
+      },
+      "id": "1048eba6-11a2-4c20-948c-766c7e9acc86",
+      "name": "Sticky Note ac1b",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -128,
+        384
+      ]
+    },
+    {
+      "parameters": {
+        "content": "# 🚀 Generate  Inline Images and Upload them",
+        "height": 392,
+        "width": 732,
+        "color": "#73756C"
+      },
+      "id": "12532bbb-fc55-47ba-af62-d029b875d0ba",
+      "name": "Sticky Note 05bab47b1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1936,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "content": "# 🚀Collect All",
+        "height": 552,
+        "width": 156
+      },
+      "id": "24f4ccfd-7bde-4813-b3d4-1d7c9370a16c",
+      "name": "Sticky Note 05bab47b2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2736,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// ── Collect Inline Images — semantic best-fit matching + 16:9 display ──\nconst items = $input.all();\n\nconst images = items\n  .map(item => ({ id: item.json.id, url: item.json.source_url }))\n  .filter(img => img.id && img.url);\n\nif (images.length === 0) {\n  throw new Error('No inline images uploaded.');\n}\n\nconst extractItems = $('Extract Headings').all();\nconst imageHeadings = extractItems.map(item => (item.json.heading || '').toLowerCase().trim());\n\nconst humanizerContent = $('Humanizer').first().json.output || '';\nconst postTitle       = $('Parse Article JSON').first().json.post_title;\nconst categoryId      = $('Parse Article JSON').first().json.category_id;\nconst featuredMediaId = $('Upload Image').first().json.id;\n\n// ── Helpers ──\nfunction tokenize(text) {\n  return text.toLowerCase()\n    .replace(/<[^>]+>/g, ' ')\n    .replace(/[^a-z0-9 ]/g, ' ')\n    .split(/\\s+/)\n    .filter(w => w.length >= 4);\n}\n\nfunction semanticScore(imageHeading, sectionText) {\n  const imgTokens = new Set(tokenize(imageHeading));\n  const secTokens = tokenize(sectionText);\n  if (imgTokens.size === 0) return 0;\n  let hits = 0;\n  for (const w of secTokens) {\n    if (imgTokens.has(w)) hits++;\n  }\n  const ih = imageHeading.toLowerCase();\n  const sh = sectionText.toLowerCase().replace(/<[^>]+>/g, ' ');\n  const directBonus = sh.includes(ih) ? 50 : 0;\n  return Math.min(100, hits * 5 + directBonus);\n}\n\nfunction makeFigure(img) {\n  const safeTitle = (postTitle || '').replace(/\"/g, '&quot;');\n  return '\\n<figure class=\"wp-block-image size-large aligncenter\" style=\"text-align:center;margin:32px auto;\">'\n    + '<img src=\"' + img.url + '\" alt=\"' + safeTitle + '\"'\n    + ' class=\"wp-image-' + img.id + '\"'\n    + ' style=\"width:100%;height:auto;display:block;margin:0 auto;border-radius:8px;\" loading=\"lazy\" />'\n    + '</figure>\\n';\n}\n\nfunction injectAfterNthP(html, img, n) {\n  let pCount = 0, done = false;\n  return html.replace(/<\\/p>/gi, match => {\n    pCount++;\n    if (pCount === n && !done) { done = true; return '</p>' + makeFigure(img); }\n    return '</p>';\n  });\n}\n\n// ── Split into sections ──\nconst SEP = '\\x00\\x01\\x02';\nconst withSep = humanizerContent.replace(/(<h[2-6][^>]*>[\\s\\S]*?<\\/h[2-6]>)/gi, SEP + '$1');\nconst parts = withSep.split(SEP);\n\nconst sections = parts.map((part, idx) => {\n  const hMatch = part.match(/<h[2-6][^>]*>([\\s\\S]*?)<\\/h[2-6]>/i);\n  const headingText = hMatch ? hMatch[1].replace(/<[^>]+>/g, '').toLowerCase().trim() : '';\n  // Skip intro (no heading), conclusion, FAQ, and summary sections\n  const isSkipped = !hMatch ||\n    /^(conclusion|faq|frequently asked|summary|final|wrap|closing)/i.test(headingText);\n  return { idx, headingText, content: part, isSkipped };\n});\n\n// ── Semantic best-fit matching — only into eligible sections ──\nconst injectedSections = new Set();\nconst imageAssignments = [];\n\nfor (let i = 0; i < images.length; i++) {\n  const ih = imageHeadings[i] || '';\n  let bestScore = -1;\n  let bestSectionIdx = -1;\n\n  // Pass 1: semantic score among eligible sections\n  for (const sec of sections) {\n    if (sec.isSkipped) continue;\n    if (injectedSections.has(sec.idx)) continue;\n    const score = semanticScore(ih, sec.headingText + ' ' + sec.content);\n    if (score > bestScore) {\n      bestScore = score;\n      bestSectionIdx = sec.idx;\n    }\n  }\n\n  // Pass 2: if no scored match, grab next available eligible section in order\n  if (bestSectionIdx === -1) {\n    for (const sec of sections) {\n      if (sec.isSkipped) continue;\n      if (injectedSections.has(sec.idx)) continue;\n      bestSectionIdx = sec.idx;\n      break;\n    }\n  }\n\n  if (bestSectionIdx !== -1) {\n    injectedSections.add(bestSectionIdx);\n    imageAssignments.push({ imageIdx: i, sectionIdx: bestSectionIdx });\n  } else {\n    // Truly no eligible section left — skip this image entirely\n    imageAssignments.push({ imageIdx: i, sectionIdx: -1 });\n  }\n}\n\n// ── Inject images ──\nconst resultParts = [...parts];\nfor (const { imageIdx, sectionIdx } of imageAssignments) {\n  if (sectionIdx === -1) continue;\n  const part = resultParts[sectionIdx];\n  const pCount = (part.match(/<\\/p>/gi) || []).length;\n  if (pCount === 0) continue;\n  resultParts[sectionIdx] = injectAfterNthP(part, images[imageIdx], Math.min(2, pCount));\n}\n\nconst content = resultParts.join('');\n\nreturn [{ json: { post_content: content, post_title: postTitle, category_id: categoryId, featured_media_id: featuredMediaId } }];"
+      },
+      "id": "5601d675-71b2-44b0-80fd-fdf19d262ae3",
+      "name": "Collect Inline Images",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2768,
+        544
+      ]
+    },
+    {
+      "parameters": {
+        "content": "# 🚀Post Article",
+        "height": 552,
+        "width": 188
+      },
+      "id": "8ee7dd04-392e-421b-aa52-9c1b709b8562",
+      "name": "Sticky Note 05bab47b3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2912,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "content": "# 🚀Update Sheet ",
+        "height": 552,
+        "width": 188,
+        "color": 3
+      },
+      "id": "c9bb1839-7bb6-4112-aa73-246aa3f7ffb4",
+      "name": "Sticky Note 05bab47b4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3136,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "content": "# If you want to use OPENAI Api Key ",
+        "height": 304,
+        "width": 952,
+        "color": 3
+      },
+      "id": "d2b26140-aa2f-4daa-9163-9630b69a35cd",
+      "name": "Sticky Note ac1b1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        720
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Prompt  Generation for Image",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        []
+      ]
+    },
+    "No Operation, do nothing": {
+      "main": [
+        []
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        []
+      ]
+    },
+    "Upload Image": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        []
+      ]
+    },
+    "Prompt  Generation for Image": {
+      "main": [
+        [
+          {
+            "node": "Generate an image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Image": {
+      "main": [
+        []
+      ]
+    },
+    "Post Article": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qwen Cloud Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Prompt  Generation for Image",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate an image": {
+      "main": [
+        [
+          {
+            "node": "Upload Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qwen Cloud Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Parse Article JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qwen Cloud Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Humanizer",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Article JSON": {
+      "main": [
+        [
+          {
+            "node": "Humanizer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Humanizer": {
+      "main": [
+        [
+          {
+            "node": "Extract Headings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet": {
+      "main": [
+        []
+      ]
+    },
+    "Create Pinterest Pin": {
+      "main": [
+        []
+      ]
+    },
+    "Qwen Cloud Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Generate Inline Image Prompt",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Headings": {
+      "main": [
+        [
+          {
+            "node": "Generate Inline Image Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Inline Image Prompt": {
+      "main": [
+        [
+          {
+            "node": "Generate Inline Qwen Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Inline Qwen Image": {
+      "main": [
+        [
+          {
+            "node": "Upload Inline Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Inline Image": {
+      "main": [
+        [
+          {
+            "node": "Collect Inline Images",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect Inline Images": {
+      "main": [
+        [
+          {
+            "node": "Post Article",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true,
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "e0e11133-d891-4d10-8f11-2cdcb27d82c7",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp",
+    "instanceId": "5dcb2f19b86d2dc3ceed50e503f4ef31860e0ef50a13a707103a4b7fea228249"
+  },
+  "nodeGroups": [],
+  "id": "B46GAQzn0H9QijC2",
+  "tags": []
+}
